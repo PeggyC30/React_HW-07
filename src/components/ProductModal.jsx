@@ -2,6 +2,9 @@ import { useEffect, useRef, useState } from "react";
 import axios from "axios";
 import { toastError, toastSuccess } from "../utils/toast";
 import Pagination from "./Pagination";
+import { useDispatch } from "react-redux";
+import { createAsyncMessage } from "../slice/messageSlice";
+import useMessage from "../hooks/useMessage";
 
 const API_BASE = import.meta.env.VITE_API_BASE;
 const API_PATH = import.meta.env.VITE_API_PATH;
@@ -9,6 +12,9 @@ const API_PATH = import.meta.env.VITE_API_PATH;
 function ProductModal({ getProducts, pagination, modalType, templateData, closeModal }) {
   const [tempProduct, setTempProduct] = useState(templateData);
   const fileUploadInputRef = useRef(null);
+  const dispatch = useDispatch();
+  const { showSuccess, showError } = useMessage();
+
   useEffect(() => {
     setTempProduct(templateData);
   }, [templateData]);
@@ -84,7 +90,8 @@ function ProductModal({ getProducts, pagination, modalType, templateData, closeM
 
     try {
       const res = await axios[method](url, productData);
-      toastSuccess("商品更新成功");
+      showSuccess("商品更新成功");
+      // dispatch(createAsyncMessage(res.data));
       getProducts(pagination.current_page);
       closeModal();
     } catch (error) {
@@ -96,7 +103,8 @@ function ProductModal({ getProducts, pagination, modalType, templateData, closeM
   const delProduct = async (id) => {
     try {
       const res = await axios.delete(`${API_BASE}/api/${API_PATH}/admin/product/${id}`);
-      toastSuccess("商品刪除成功");
+      showSuccess("商品刪除成功");
+      // dispatch(createAsyncMessage(res.data));
       closeModal();
       getProducts();
     } catch (error) {

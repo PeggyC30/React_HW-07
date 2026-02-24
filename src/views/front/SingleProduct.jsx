@@ -3,6 +3,9 @@ import { useEffect, useState } from "react";
 import { Navigate, useParams } from "react-router";
 import { toastError, toastSuccess } from "../../utils/toast";
 import { RotatingLines } from "react-loader-spinner";
+import { useDispatch } from "react-redux";
+import { createAsyncMessage } from "../../slice/messageSlice";
+import useMessage from "../../hooks/useMessage";
 
 const API_BASE = import.meta.env.VITE_API_BASE;
 const API_PATH = import.meta.env.VITE_API_PATH;
@@ -13,6 +16,8 @@ function SingleProduct() {
   const [loadingCartId, setLoadingCartId] = useState(null);
   const [productId, setProductId] = useState(null);
   const [cartQty, setCartQty] = useState(1);
+  const dispatch = useDispatch();
+  const { showSuccess, showError } = useMessage();
 
   const handleAddCart = () => {
     addCart(id, cartQty);
@@ -36,7 +41,8 @@ function SingleProduct() {
     try {
       const data = { product_id: id, qty: num };
       const res = await axios.post(`${API_BASE}/api/${API_PATH}/cart`, { data });
-      toastSuccess("已加入購物車");
+      showSuccess("已加入購物車");
+      // dispatch(createAsyncMessage(res.data));
     } catch (error) {
       console.log(error.response);
       toastError(`加入購物車失敗,${error.response.data.message}`);

@@ -4,6 +4,9 @@ import { toastError, toastSuccess } from "../utils/toast";
 import { Navigate, useLocation, useNavigate } from "react-router";
 import { useForm } from "react-hook-form";
 import { emailValidation, passwordValidation } from "../utils/vaildation";
+import { createAsyncMessage } from "../slice/messageSlice";
+import { useDispatch } from "react-redux";
+import useMessage from "../hooks/useMessage";
 
 const API_BASE = import.meta.env.VITE_API_BASE;
 const API_PATH = import.meta.env.VITE_API_PATH;
@@ -11,9 +14,11 @@ const API_PATH = import.meta.env.VITE_API_PATH;
 function Login({ setIsAuth, getProducts }) {
   const navigate = useNavigate();
   const [showPassword, setShowPassword] = useState(false);
+  const dispatch = useDispatch();
+  const { showSuccess, showError } = useMessage();
 
-  const location = useLocation();
-  const from = location.state?.from?.pathname || "/admin/products";
+  // const location = useLocation();
+  // const from = location.state?.from?.pathname || "/admin/products";
 
   // const handleLogin = () => {
   //   const token = "取得的token";
@@ -44,15 +49,17 @@ function Login({ setIsAuth, getProducts }) {
       const res = await axios.post(`${API_BASE}/admin/signin`, formData);
       const { token, expired } = res.data;
       document.cookie = `hexToken=${token};expires=${new Date(expired)}`;
-      localStorage.setItem("token", token);
+      // localStorage.setItem("token", token);
       axios.defaults.headers.common["Authorization"] = token;
-      toastSuccess("登入成功");
-      navigate(from, { replace: true });
+      showSuccess("登入成功");
+      // dispatch(createAsyncMessage(res.data));
+      navigate("/admin/products");
+      // navigate(from, { replace: true });
       // setIsAuth(true);
       // getProducts();
     } catch (error) {
       // setIsAuth(false);
-      toastError(`登入失敗`);
+      showError(`登入失敗`);
       console.log(error.response.data.message);
     }
   };

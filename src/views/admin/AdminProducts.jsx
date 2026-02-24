@@ -7,6 +7,8 @@ import Pagination from "../../components/Pagination";
 import Login from "../Login";
 import { RotatingLines } from "react-loader-spinner";
 import { Navigate, useNavigate } from "react-router";
+import { useDispatch } from "react-redux";
+import { createAsyncMessage } from "../../slice/messageSlice";
 
 const API_BASE = import.meta.env.VITE_API_BASE;
 const API_PATH = import.meta.env.VITE_API_PATH;
@@ -28,7 +30,7 @@ const INITIAL_TEMPLATE_DATA = {
 
 function AdminProducts() {
   // 登入狀態管理(控制顯示登入或產品頁）
-  const [isAuth, setIsAuth] = useState(false);
+  // const [isAuth, setIsAuth] = useState(false);
   // 產品資料狀態
   const [products, setProducts] = useState([]);
   // 目前選中的產品
@@ -44,11 +46,14 @@ function AdminProducts() {
 
   const [loading, setLoading] = useState(true);
   const navigate = useNavigate();
+
+  const dispatch = useDispatch();
+
   useEffect(() => {
-    const token = document.cookie.replace(/(?:(?:^|.*;\s*)hexToken\s*\=\s*([^;]*).*$)|^.*$/, "$1");
-    if (token) {
-      axios.defaults.headers.common["Authorization"] = token;
-    }
+    // const token = document.cookie.replace(/(?:(?:^|.*;\s*)hexToken\s*\=\s*([^;]*).*$)|^.*$/, "$1");
+    // if (token) {
+    //   axios.defaults.headers.common["Authorization"] = token;
+    // }
 
     // 初始化 Bootstrap Modal
     productModalRef.current = new bootstrap.Modal("#productModal", {
@@ -61,18 +66,18 @@ function AdminProducts() {
       }
     });
 
-    const checkLogin = async () => {
-      try {
-        const res = await axios.post(`${API_BASE}/api/user/check`);
+    // const checkLogin = async () => {
+    //   try {
+    //     const res = await axios.post(`${API_BASE}/api/user/check`);
 
-        // setIsAuth(true);
-        getProducts();
-      } catch (error) {
-        navigate("/admin/login");
-        console.log(error.response.data.message);
-      }
-    };
-    checkLogin();
+    //     // setIsAuth(true);
+    getProducts();
+    //   } catch (error) {
+    //     navigate("/login");
+    //     console.log(error.response.data.message);
+    //   }
+    // };
+    // checkLogin();
   }, []);
 
   const openModal = (type, product) => {
@@ -91,6 +96,7 @@ function AdminProducts() {
       setProducts(res.data.products);
       setPagination(res.data.pagination);
     } catch (error) {
+      dispatch(createAsyncMessage(error.response.data));
       console.log(error.response.data.message);
     } finally {
       setLoading(false);
@@ -102,7 +108,7 @@ function AdminProducts() {
       <div className="container">
         <h2>產品列表</h2>
         <div className="text-end mt-4">
-          <button type="button" className="btn btn-primary" onClick={() => openModal("creat", INITIAL_TEMPLATE_DATA)}>
+          <button type="button" className="btn btn-primary" onClick={() => openModal("create", INITIAL_TEMPLATE_DATA)}>
             建立新的產品
           </button>
         </div>

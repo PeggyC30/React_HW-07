@@ -22,7 +22,7 @@ function FrontendLayout() {
           </li>
           <li className="nav-item">
             <NavLink className="nav-link" to="/admin/products">
-              管理者登入
+              管理者
             </NavLink>
           </li>
         </ul>

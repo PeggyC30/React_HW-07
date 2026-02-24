@@ -6,9 +6,15 @@ import "bootstrap/dist/js/bootstrap.bundle.min.js";
 
 import { RouterProvider } from "react-router-dom";
 import { router } from "./router.jsx";
+import { store } from "./store/store.js";
+import { Provider } from "react-redux";
+import MessageToast from "./components/MessageToast.jsx";
 
 createRoot(document.getElementById("root")).render(
   <StrictMode>
-    <RouterProvider router={router} />
+    <Provider store={store}>
+      <MessageToast />
+      <RouterProvider router={router} />
+    </Provider>
   </StrictMode>,
 );

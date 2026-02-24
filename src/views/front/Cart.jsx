@@ -5,12 +5,17 @@ import { confirmAlert, toastError, toastSuccess } from "../../utils/toast";
 import { useForm } from "react-hook-form";
 import { Link } from "react-router";
 import { emailValidation, nameValidation, telValidation } from "../../utils/vaildation";
+import { createAsyncMessage } from "../../slice/messageSlice";
+import { useDispatch } from "react-redux";
+import useMessage from "../../hooks/useMessage";
 
 const API_BASE = import.meta.env.VITE_API_BASE;
 const API_PATH = import.meta.env.VITE_API_PATH;
 
 function Cart() {
   const [cart, setCart] = useState([]);
+  const dispatch = useDispatch();
+  const { showSuccess, showError } = useMessage();
 
   const {
     register,
@@ -37,7 +42,8 @@ function Cart() {
       const res = await axios.put(`${API_BASE}/api/${API_PATH}/cart/${cartId}`, { data });
       const res2 = await axios.get(`${API_BASE}/api/${API_PATH}/cart`);
       setCart(res2.data.data);
-      toastSuccess("已更新購物車");
+      showSuccess("已更新購物車");
+      // dispatch(createAsyncMessage(res.data));
     } catch (error) {
       console.log(error.response);
       toastError(`購物車更新失敗,${error.response.data.message}`);
@@ -51,7 +57,8 @@ function Cart() {
       const res = await axios.delete(`${API_BASE}/api/${API_PATH}/cart/${cartId}`);
       const res2 = await axios.get(`${API_BASE}/api/${API_PATH}/cart`);
       setCart(res2.data.data);
-      toastSuccess(`已刪除「${cartProductTitle}」`);
+      showSuccess(`已刪除「${cartProductTitle}」`);
+      // dispatch(createAsyncMessage(res.data));
     } catch (error) {
       console.log(error.response);
       toastError(`刪除${cartProductTitle}失敗,${error.response.data.message}`);
@@ -66,7 +73,7 @@ function Cart() {
       const res = await axios.delete(`${API_BASE}/api/${API_PATH}/carts`);
       const res2 = await axios.get(`${API_BASE}/api/${API_PATH}/cart`);
       setCart(res2.data.data);
-      toastSuccess("購物車已清空");
+      showSuccess("購物車已清空");
     } catch (error) {
       console.log(error.response);
       toastError(`刪除購物車失敗,${error.response.data.message}`);
@@ -79,7 +86,8 @@ function Cart() {
       const res = await axios.post(`${API_BASE}/api/${API_PATH}/order`, { data });
       const res2 = await axios.get(`${API_BASE}/api/${API_PATH}/cart`);
       setCart(res2.data.data);
-      toastSuccess("訂單建立成功");
+      showSuccess("訂單建立成功");
+      // dispatch(createAsyncMessage(res.data));
     } catch (error) {
       toastError(`訂單建立失敗,${error.response.data.message}`);
     }

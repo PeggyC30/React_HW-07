@@ -10,6 +10,7 @@ import Login from "./views/Login";
 import AdminProducts from "./views/admin/adminProducts";
 import ProtectedRoute from "./views/admin/ProtectedRoute";
 import AdminLayout from "./layout/AdminLayout";
+import AdminOrders from "./views/admin/AdminOrders";
 
 export const router = createHashRouter([
   {
@@ -28,9 +29,9 @@ export const router = createHashRouter([
           // { path: "admin", element: <AdminProducts /> },
         ],
       },
-      { path: "/admin/login", element: <Login /> },
+      { path: "login", element: <Login /> },
       {
-        path: "/admin",
+        path: "admin",
         element: (
           <ProtectedRoute>
             <AdminLayout />
@@ -40,6 +41,10 @@ export const router = createHashRouter([
           {
             path: "products",
             element: <AdminProducts />,
+          },
+          {
+            path: "orders",
+            element: <AdminOrders />,
           },
         ],
       },
